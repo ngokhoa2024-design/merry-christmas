@@ -49,30 +49,133 @@
          Để thay bằng ảnh riêng, đặt ảnh vào assets/images/tree.png và thay khối <svg> bên dưới bằng:
          <img src="assets/images/tree.png" alt="Christmas tree" class="deco-img" /> -->
         <div class="deco-slot deco-slot--tree">
-            <svg viewBox="0 0 180 240" class="deco-svg" xmlns="http://www.w3.org/2000/svg">
-                <!-- Ngôi sao đỉnh cây thông -->
-                <polygon points="90,10 95,24 110,24 98,33 102,47 90,38 78,47 82,33 70,24 85,24" fill="#E8C96D" />
-                <!-- Tán lá thông 3 tầng -->
-                <polygon points="90,34 45,100 135,100" fill="#1E4631" />
-                <polygon points="90,72 34,148 146,148" fill="#193C29" />
-                <polygon points="90,115 22,198 158,198" fill="#143323" />
-                <!-- Thân cây -->
-                <rect x="78" y="198" width="24" height="28" rx="3" fill="#5A3728" />
-                <!-- Dây kim tuyến ánh kim -->
-                <path d="M58,86 Q90,100 122,86" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"
-                    opacity="0.75" />
-                <path d="M44,132 Q90,150 136,132" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"
-                    opacity="0.75" />
-                <path d="M32,180 Q90,200 148,180" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"
-                    opacity="0.75" />
-                <!-- Quả châu trang trí -->
-                <circle cx="76" cy="78" r="4.5" fill="#9B2C38" />
-                <circle cx="105" cy="92" r="4" fill="#E8C96D" />
-                <circle cx="64" cy="128" r="5" fill="#FBF6EC" />
-                <circle cx="114" cy="136" r="4.5" fill="#9B2C38" />
-                <circle cx="88" cy="166" r="5" fill="#E8C96D" />
-                <circle cx="52" cy="176" r="4.5" fill="#9B2C38" />
-                <circle cx="128" cy="182" r="4.5" fill="#FBF6EC" />
+            <svg viewBox="0 0 220 280" class="deco-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="treePineTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#357A58" />
+                        <stop offset="55%" stop-color="#1E4D36" />
+                        <stop offset="100%" stop-color="#112E20" />
+                    </linearGradient>
+                    <linearGradient id="treePineMid" x1="15%" y1="0%" x2="85%" y2="100%">
+                        <stop offset="0%" stop-color="#2D6A4F" />
+                        <stop offset="60%" stop-color="#19422E" />
+                        <stop offset="100%" stop-color="#0E281B" />
+                    </linearGradient>
+                    <linearGradient id="treePineBase" x1="10%" y1="0%" x2="90%" y2="100%">
+                        <stop offset="0%" stop-color="#24573F" />
+                        <stop offset="65%" stop-color="#143726" />
+                        <stop offset="100%" stop-color="#0A1F15" />
+                    </linearGradient>
+                    <linearGradient id="treeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFF2B8" />
+                        <stop offset="45%" stop-color="#E5C363" />
+                        <stop offset="100%" stop-color="#A67C1E" />
+                    </linearGradient>
+                    <radialGradient id="baubleRed" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#E47A84" />
+                        <stop offset="45%" stop-color="#9B2C38" />
+                        <stop offset="100%" stop-color="#531018" />
+                    </radialGradient>
+                    <radialGradient id="baubleGold" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#FFF5C8" />
+                        <stop offset="50%" stop-color="#D9B146" />
+                        <stop offset="100%" stop-color="#8A6414" />
+                    </radialGradient>
+                    <radialGradient id="baubleCream" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#FFFFFF" />
+                        <stop offset="60%" stop-color="#F3E5CA" />
+                        <stop offset="100%" stop-color="#C8B28E" />
+                    </radialGradient>
+                    <linearGradient id="treeTrunk" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#47281C" />
+                        <stop offset="50%" stop-color="#6F4432" />
+                        <stop offset="100%" stop-color="#3B2016" />
+                    </linearGradient>
+                    <filter id="starGlow" x="-40%" y="-40%" width="180%" height="180%">
+                        <feGaussianBlur stdDeviation="3.5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Bóng nền tuyết dưới gốc cây -->
+                <ellipse cx="110" cy="260" rx="68" ry="11" fill="rgba(251, 246, 236, 0.14)" />
+
+                <!-- Thân cây & chậu gỗ -->
+                <rect x="97" y="220" width="26" height="32" rx="3" fill="url(#treeTrunk)" />
+                <path d="M84,244 L136,244 L130,264 L90,264 Z" fill="#5D161F" stroke="#D4AF37" stroke-width="1.4" />
+                <rect x="81" y="240" width="58" height="7" rx="3" fill="#7A1C24" stroke="#E8C96D" stroke-width="1" />
+
+                <!-- Tầng lá 4 (dưới cùng) -->
+                <path d="M110,140 C86,172 52,202 24,224 C44,230 62,224 76,227 C92,231 102,226 110,229 C118,226 128,231 144,227 C158,224 176,230 196,224 C168,202 134,172 110,140 Z"
+                    fill="url(#treePineBase)" />
+                <!-- Tầng lá 3 -->
+                <path d="M110,102 C88,132 58,162 36,184 C54,189 70,184 84,187 C96,190 104,186 110,189 C116,186 124,190 136,187 C150,184 166,189 184,184 C162,162 132,132 110,102 Z"
+                    fill="url(#treePineMid)" />
+                <!-- Tầng lá 2 -->
+                <path d="M110,68 C92,94 68,120 50,142 C66,147 80,142 92,145 C100,147 106,144 110,146 C114,144 120,147 128,145 C140,142 154,147 170,142 C152,120 128,94 110,68 Z"
+                    fill="url(#treePineTop)" />
+                <!-- Tầng lá 1 (đỉnh) -->
+                <path d="M110,36 C96,60 80,82 65,102 C78,106 90,103 100,105 C105,106 108,104 110,106 C112,104 115,106 120,105 C130,103 142,106 155,102 C140,82 124,60 110,36 Z"
+                    fill="url(#treePineTop)" />
+
+                <!-- Tuyết phủ nhẹ đầu tán lá -->
+                <path d="M68,101 Q78,105 88,101 M132,101 Q142,105 152,101 M53,141 Q64,145 75,141 M145,141 Q156,145 167,141 M39,183 Q51,187 64,183 M156,183 Q169,187 181,183 M27,223 Q42,227 56,223 M164,223 Q178,227 193,223"
+                    fill="none" stroke="rgba(251, 246, 236, 0.42)" stroke-width="2.2" stroke-linecap="round" />
+
+                <!-- Dây kim tuyến vàng uốn lượn -->
+                <path d="M84,88 Q112,104 140,91" fill="none" stroke="url(#treeGold)" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+                <path d="M68,128 Q110,150 154,130" fill="none" stroke="url(#treeGold)" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+                <path d="M52,171 Q110,196 168,172" fill="none" stroke="url(#treeGold)" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+                <path d="M38,214 Q110,238 182,213" fill="none" stroke="url(#treeGold)" stroke-width="2.6" stroke-linecap="round" opacity="0.82" />
+
+                <!-- Quả châu có điểm sáng bóng -->
+                <g>
+                    <circle cx="94" cy="84" r="5.2" fill="url(#baubleRed)" />
+                    <circle cx="92.2" cy="82.2" r="1.5" fill="rgba(255,255,255,0.65)" />
+                    <circle cx="126" cy="96" r="4.6" fill="url(#baubleGold)" />
+                    <circle cx="124.5" cy="94.5" r="1.3" fill="rgba(255,255,255,0.75)" />
+
+                    <circle cx="80" cy="126" r="5.6" fill="url(#baubleCream)" />
+                    <circle cx="78" cy="124" r="1.6" fill="#FFFFFF" />
+                    <circle cx="114" cy="134" r="6" fill="url(#baubleRed)" />
+                    <circle cx="112" cy="132" r="1.7" fill="rgba(255,255,255,0.65)" />
+                    <circle cx="144" cy="132" r="5" fill="url(#baubleGold)" />
+
+                    <circle cx="68" cy="168" r="6" fill="url(#baubleGold)" />
+                    <circle cx="66" cy="166" r="1.7" fill="rgba(255,255,255,0.7)" />
+                    <circle cx="102" cy="178" r="5.8" fill="url(#baubleCream)" />
+                    <circle cx="136" cy="172" r="6.2" fill="url(#baubleRed)" />
+                    <circle cx="134" cy="170" r="1.8" fill="rgba(255,255,255,0.65)" />
+
+                    <circle cx="56" cy="212" r="6.2" fill="url(#baubleRed)" />
+                    <circle cx="94" cy="218" r="5.8" fill="url(#baubleGold)" />
+                    <circle cx="130" cy="214" r="6" fill="url(#baubleCream)" />
+                    <circle cx="164" cy="210" r="5.8" fill="url(#baubleRed)" />
+                </g>
+
+                <!-- Đốm đèn ấm nhỏ li ti trên tán cây -->
+                <g fill="#FFF2B8" opacity="0.9">
+                    <circle cx="110" cy="70" r="2" />
+                    <circle cx="98" cy="112" r="2" />
+                    <circle cx="128" cy="116" r="2" />
+                    <circle cx="88" cy="154" r="2.2" />
+                    <circle cx="124" cy="158" r="2" />
+                    <circle cx="76" cy="196" r="2.2" />
+                    <circle cx="114" cy="200" r="2.2" />
+                    <circle cx="148" cy="194" r="2" />
+                </g>
+
+                <!-- Ngôi sao phát sáng 8 cánh trên đỉnh -->
+                <g filter="url(#starGlow)">
+                    <polygon
+                        points="110,8 114.5,21 128,21 117,29 121,42 110,34 99,42 103,29 92,21 105.5,21"
+                        fill="url(#treeGold)" />
+                    <path d="M110,12 L111.5,24 L123,25.5 L111.5,27 L110,39 L108.5,27 L97,25.5 L108.5,24 Z"
+                        fill="#FFF8DA" opacity="0.7" />
+                </g>
             </svg>
         </div>
 
@@ -80,22 +183,81 @@
          Để thay bằng ảnh riêng, đặt ảnh vào assets/images/gifts.png và thay khối <svg> bên dưới bằng:
          <img src="assets/images/gifts.png" alt="Christmas gifts" class="deco-img" /> -->
         <div class="deco-slot deco-slot--gifts">
-            <svg viewBox="0 0 160 130" class="deco-svg" xmlns="http://www.w3.org/2000/svg">
-                <!-- Hộp quà lớn đỏ rượu vang -->
-                <rect x="20" y="52" width="70" height="62" rx="5" fill="#7A1C24" />
-                <rect x="16" y="42" width="78" height="14" rx="4" fill="#8E2430" />
-                <rect x="49" y="42" width="12" height="72" fill="#D4AF37" />
-                <rect x="20" y="76" width="70" height="10" fill="#D4AF37" />
-                <path d="M55,42 C44,24 30,30 42,42 M55,42 C66,24 80,30 68,42" fill="none" stroke="#E8C96D"
-                    stroke-width="4" stroke-linecap="round" />
+            <svg viewBox="0 0 210 165" class="deco-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="giftWineBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#9B2C38" />
+                        <stop offset="60%" stop-color="#761922" />
+                        <stop offset="100%" stop-color="#4F0E15" />
+                    </linearGradient>
+                    <linearGradient id="giftPineBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2E6B4D" />
+                        <stop offset="65%" stop-color="#1B4631" />
+                        <stop offset="100%" stop-color="#0F291C" />
+                    </linearGradient>
+                    <linearGradient id="giftCreamBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFDF8" />
+                        <stop offset="65%" stop-color="#F2E6D0" />
+                        <stop offset="100%" stop-color="#D7C39F" />
+                    </linearGradient>
+                    <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFF1B8" />
+                        <stop offset="50%" stop-color="#D9B146" />
+                        <stop offset="100%" stop-color="#A1791C" />
+                    </linearGradient>
+                    <linearGradient id="ribbonWine" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#C94B58" />
+                        <stop offset="55%" stop-color="#8A1E29" />
+                        <stop offset="100%" stop-color="#581118" />
+                    </linearGradient>
+                </defs>
 
-                <!-- Hộp quà nhỏ xanh thông -->
-                <rect x="96" y="70" width="48" height="44" rx="4" fill="#1E4631" />
-                <rect x="92" y="62" width="56" height="11" rx="3" fill="#275A3F" />
-                <rect x="115" y="62" width="10" height="52" fill="#E8C96D" />
-                <rect x="96" y="88" width="48" height="8" fill="#E8C96D" />
-                <path d="M120,62 C112,48 102,53 111,62 M120,62 C128,48 138,53 129,62" fill="none" stroke="#E8C96D"
-                    stroke-width="3.2" stroke-linecap="round" />
+                <!-- Bóng nền -->
+                <ellipse cx="105" cy="148" rx="84" ry="10" fill="rgba(0, 0, 0, 0.35)" />
+
+                <!-- Hộp quà lớn đỏ rượu vang -->
+                <g>
+                    <rect x="24" y="64" width="84" height="78" rx="6" fill="url(#giftWineBody)" />
+                    <!-- Bóng đổ dưới nắp hộp -->
+                    <rect x="24" y="64" width="84" height="7" fill="rgba(0,0,0,0.22)" />
+                    <!-- Ruy băng vàng -->
+                    <rect x="60" y="64" width="12" height="78" fill="url(#ribbonGold)" />
+                    <rect x="24" y="98" width="84" height="11" fill="url(#ribbonGold)" />
+                    <!-- Nắp hộp -->
+                    <rect x="19" y="50" width="94" height="16" rx="4" fill="#9E2A37" stroke="rgba(255,236,184,0.28)" stroke-width="1" />
+                    <rect x="60" y="50" width="12" height="16" fill="url(#ribbonGold)" />
+                    <!-- Nơ lụa nhiều lớp -->
+                    <path d="M66,50 C52,26 28,33 42,49 C50,52 59,51 66,50 Z" fill="url(#ribbonGold)" />
+                    <path d="M66,50 C80,26 104,33 90,49 C82,52 73,51 66,50 Z" fill="url(#ribbonGold)" />
+                    <path d="M63,50 L50,63 M69,50 L82,63" stroke="#E8C96D" stroke-width="3.2" stroke-linecap="round" />
+                    <circle cx="66" cy="49" r="5" fill="#FFF1B8" stroke="#A1791C" stroke-width="1.2" />
+                </g>
+
+                <!-- Hộp quà xanh thông bên phải -->
+                <g>
+                    <rect x="116" y="80" width="66" height="62" rx="5" fill="url(#giftPineBody)" />
+                    <rect x="116" y="80" width="66" height="6" fill="rgba(0,0,0,0.22)" />
+                    <rect x="144" y="80" width="10" height="62" fill="url(#ribbonGold)" />
+                    <rect x="116" y="106" width="66" height="9" fill="url(#ribbonGold)" />
+                    <rect x="112" y="68" width="74" height="14" rx="4" fill="#2A6347" stroke="rgba(255,236,184,0.25)" stroke-width="1" />
+                    <rect x="144" y="68" width="10" height="14" fill="url(#ribbonGold)" />
+                    <path d="M149,68 C138,48 118,54 130,67 C136,69 143,69 149,68 Z" fill="url(#ribbonGold)" />
+                    <path d="M149,68 C160,48 180,54 168,67 C162,69 155,69 149,68 Z" fill="url(#ribbonGold)" />
+                    <circle cx="149" cy="67" r="4.2" fill="#FFF1B8" stroke="#A1791C" stroke-width="1" />
+                </g>
+
+                <!-- Hộp quà nhỏ trắng kem phía trước -->
+                <g>
+                    <rect x="86" y="108" width="46" height="38" rx="4" fill="url(#giftCreamBody)" />
+                    <rect x="86" y="108" width="46" height="4" fill="rgba(90,60,40,0.16)" />
+                    <rect x="105" y="108" width="8" height="38" fill="url(#ribbonWine)" />
+                    <rect x="86" y="123" width="46" height="7" fill="url(#ribbonWine)" />
+                    <rect x="83" y="100" width="52" height="10" rx="3" fill="#FFFDF8" />
+                    <rect x="105" y="100" width="8" height="10" fill="url(#ribbonWine)" />
+                    <path d="M109,100 C100,86 86,91 96,100 Z" fill="url(#ribbonWine)" />
+                    <path d="M109,100 C118,86 132,91 122,100 Z" fill="url(#ribbonWine)" />
+                    <circle cx="109" cy="99.5" r="3.4" fill="#D46672" />
+                </g>
             </svg>
         </div>
 
@@ -160,12 +322,16 @@
                 <!-- Viền hoa văn & nhánh thông góc trên -->
                 <div class="letter-ornament-top" aria-hidden="true">
                     <span class="ornament-line"></span>
-                    <svg class="ornament-holly" viewBox="0 0 64 32" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M32,16 C22,6 10,10 8,18 C16,22 24,22 32,16 Z" fill="#1E4631" />
-                        <path d="M32,16 C42,6 54,10 56,18 C48,22 40,22 32,16 Z" fill="#275A3F" />
-                        <circle cx="32" cy="16" r="4" fill="#8E2430" />
-                        <circle cx="27.5" cy="19" r="3" fill="#7A1C24" />
-                        <circle cx="36.5" cy="19" r="3" fill="#7A1C24" />
+                    <svg class="ornament-holly" viewBox="0 0 88 40" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M44,20 C35,8 22,6 10,14 C16,18 14,25 8,28 C20,30 33,27 44,20 Z" fill="#1E4D36" />
+                        <path d="M44,20 C53,8 66,6 78,14 C72,18 74,25 80,28 C68,30 55,27 44,20 Z" fill="#2A6347" />
+                        <path d="M16,19 Q30,17 42,20 M72,19 Q58,17 46,20" fill="none" stroke="#4D8A6B" stroke-width="1" stroke-linecap="round" />
+                        <circle cx="44" cy="18" r="4.8" fill="#9B2C38" />
+                        <circle cx="42.5" cy="16.5" r="1.3" fill="rgba(255,255,255,0.65)" />
+                        <circle cx="38.5" cy="23" r="4.2" fill="#7A1C24" />
+                        <circle cx="49.5" cy="23" r="4.2" fill="#7A1C24" />
+                        <path d="M6,10 L7,13 L10,14 L7,15 L6,18 L5,15 L2,14 L5,13 Z" fill="#D4AF37" opacity="0.8" />
+                        <path d="M82,10 L83,13 L86,14 L83,15 L82,18 L81,15 L78,14 L81,13 Z" fill="#D4AF37" opacity="0.8" />
                     </svg>
                     <span class="ornament-line"></span>
                 </div>
@@ -218,13 +384,20 @@
         </section>
 
         <!-- ==================== MÀN HÌNH 3: A LITTLE CHRISTMAS MELODY ==================== -->
-        <section id="screen-music" class="screen" aria-labelledby="music-heading" aria-hidden="true">
+        <section id="screen-music" class="screen screen--music" aria-labelledby="music-heading" aria-hidden="true">
             <div class="music-layout">
                 <button type="button" id="back-to-letter-btn" class="back-link">
                     <span aria-hidden="true">←</span> Đọc lại lá thư
                 </button>
 
-                <div class="player-card">
+                <div class="music-showcase">
+                    <!-- Cây thông & hộp quà Giáng Sinh ghép từ những chấm vuông nhỏ -->
+                    <div class="tree-canvas-card" aria-label="Cây thông Giáng Sinh và hộp quà tạo từ chấm vuông">
+                        <canvas id="pixel-tree-canvas"></canvas>
+                        <p class="tree-canvas-caption" id="tree-canvas-caption">✦ A little Christmas tree for you ✦</p>
+                    </div>
+
+                    <div class="player-card">
                     <div class="player-top">
                         <!-- Đĩa nhạc / ảnh trang trí (có thể thay bằng <img> trong assets/images/) -->
                         <div class="disc-wrapper" id="disc-wrapper" aria-hidden="true">
@@ -304,6 +477,7 @@
 
                     <!-- Trình phát audio ẩn, không tự động phát khi mở trang -->
                     <audio id="audio-player" preload="metadata" src="assets/music.mp3"></audio>
+                    </div>
                 </div>
             </div>
         </section>

@@ -34,8 +34,9 @@ const FALLBACK_SAMPLE_LRC = `[ti:A Little Christmas Melody]
 
 document.addEventListener("DOMContentLoaded", () => {
   initSnowfall();
-  initScreenFlow();
-  initMusicPlayer();
+  const pixelTree = initPixelTreeAssembly();
+  initScreenFlow(pixelTree);
+  initMusicPlayer(pixelTree);
 });
 
 /* =========================================================
@@ -119,7 +120,7 @@ function initSnowfall() {
 /* =========================================================
    2. CHUYỂN ĐỔI 3 MÀN HÌNH & ANIMATION MỞ PHONG THƯ
    ========================================================= */
-function initScreenFlow() {
+function initScreenFlow(pixelTree) {
   const screenEnvelope = document.getElementById("screen-envelope");
   const screenLetter = document.getElementById("screen-letter");
   const screenMusic = document.getElementById("screen-music");
@@ -172,6 +173,10 @@ function initScreenFlow() {
 
   toMusicBtn?.addEventListener("click", () => {
     switchScreen(screenLetter, screenMusic);
+    // Kích hoạt hiệu ứng các chấm vuông tụ lại tạo cây thông & hộp quà
+    setTimeout(() => {
+      pixelTree?.triggerAssembly();
+    }, 240);
   });
 
   backToLetterBtn?.addEventListener("click", () => {
@@ -182,7 +187,7 @@ function initScreenFlow() {
 /* =========================================================
    3. TRÌNH PHÁT NHẠC & ĐỒNG BỘ LYRICS TỪ FILE .LRC
    ========================================================= */
-function initMusicPlayer() {
+function initMusicPlayer(pixelTree) {
   const audio = document.getElementById("audio-player");
   const titleEl = document.getElementById("music-heading");
   const artistEl = document.getElementById("song-artist");
@@ -291,9 +296,13 @@ function initMusicPlayer() {
     lines.forEach((line, index) => {
       const p = document.createElement("p");
       p.className = "lyric-line";
-      p.textContent = line.text || "♪";
       p.dataset.index = String(index);
       p.dataset.time = String(line.time);
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "lyric-text";
+      textSpan.textContent = line.text || "♪";
+      p.appendChild(textSpan);
 
       // Cho phép nhấn vào một dòng lyrics để tua tới đoạn đó
       p.addEventListener("click", () => {
@@ -316,6 +325,7 @@ function initMusicPlayer() {
     if (iconPlay) iconPlay.hidden = isPlaying;
     if (iconPause) iconPause.hidden = !isPlaying;
     discWrapper?.classList.toggle("is-playing", isPlaying);
+    pixelTree?.setMusicPlaying(isPlaying);
     playPauseBtn?.setAttribute("aria-label", isPlaying ? "Tạm dừng nhạc" : "Phát nhạc");
   }
 
@@ -542,5 +552,337 @@ function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+/* =========================================================
+   5. CÂY THÔNG & HỘP QUÀ TẠO TỪ NHỮNG CHẤM VUÔNG NHỎ
+   Kích hoạt khi người dùng bấm nút "A little more..."
+   ========================================================= */
+function initPixelTreeAssembly() {
+  const canvas = document.getElementById("pixel-tree-canvas");
+  const captionEl = document.getElementById("tree-canvas-caption");
+  if (!canvas) return null;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const GRID_COLS = 49;
+  const GRID_ROWS = 54;
+  const CX = 24;
+
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  let assemblyStartTime = 0;
+  let hasAssembledOnce = false;
+  let musicPlaying = false;
+  let rafId = 0;
+
+  // Xây dựng bản đồ điểm ảnh vuông cho cây thông, ngôi sao, thân cây và 3 hộp quà nhỏ
+  function buildBlueprint() {
+    const cells = new Map();
+    const put = (gx, gy, color, kind = "pine") => {
+      if (gx < 0 || gx >= GRID_COLS || gy < 0 || gy >= GRID_ROWS) return;
+      cells.set(`${gx},${gy}`, { gx, gy, color, kind });
+    };
+
+    const pinePalette = ["#1B4332", "#24593D", "#2D6A4F", "#387E5E"];
+
+    // 1. Tán lá cây thông 4 tầng với mép lá tự nhiên
+    const tiers = [
+      { yStart: 7, yEnd: 15, wTop: 0, wBot: 5 },
+      { yStart: 14, yEnd: 24, wTop: 2, wBot: 9 },
+      { yStart: 22, yEnd: 33, wTop: 4, wBot: 13 },
+      { yStart: 31, yEnd: 42, wTop: 6, wBot: 17 },
+    ];
+
+    for (const tier of tiers) {
+      const span = tier.yEnd - tier.yStart;
+      for (let y = tier.yStart; y <= tier.yEnd; y++) {
+        const ratio = (y - tier.yStart) / span;
+        const halfW = Math.round(tier.wTop + (tier.wBot - tier.wTop) * ratio);
+        for (let dx = -halfW; dx <= halfW; dx++) {
+          const x = CX + dx;
+          // Tạo chút gợn nhẹ ở mép dưới mỗi tầng
+          if (y === tier.yEnd && Math.abs(dx) % 4 === 2 && Math.abs(dx) > 2) continue;
+          const shadeIdx = (Math.abs(x * 3 + y * 5) + (dx > 0 ? 1 : 0)) % pinePalette.length;
+          let color = pinePalette[shadeIdx];
+          let kind = "pine";
+
+          // Phủ nhẹ tuyết trắng kem ở chóp ngoài các tầng lá
+          if (Math.abs(dx) === halfW && y >= tier.yEnd - 1) {
+            color = "#F3EAD8";
+            kind = "snow";
+          }
+          put(x, y, color, kind);
+        }
+      }
+    }
+
+    // 2. Dây kim tuyến vàng uốn lượn & quả châu phát sáng trên tán cây
+    const garlandBands = [
+      { yBase: 13, xSpan: 4 },
+      { yBase: 21, xSpan: 8 },
+      { yBase: 30, xSpan: 11 },
+      { yBase: 39, xSpan: 15 },
+    ];
+    for (const band of garlandBands) {
+      for (let dx = -band.xSpan; dx <= band.xSpan; dx++) {
+        const curveY = Math.round(band.yBase + Math.sin((dx / band.xSpan) * 1.4) * 1.4);
+        if (cells.has(`${CX + dx},${curveY}`)) {
+          put(CX + dx, curveY, "#EDD27A", "garland");
+        }
+      }
+    }
+
+    const ornaments = [
+      [CX - 2, 11, "#D64957"],
+      [CX + 2, 14, "#FFF2B8"],
+      [CX - 4, 19, "#FBF6EC"],
+      [CX + 3, 20, "#D64957"],
+      [CX - 6, 26, "#D64957"],
+      [CX + 1, 27, "#FFF2B8"],
+      [CX + 7, 29, "#FBF6EC"],
+      [CX - 9, 35, "#FFF2B8"],
+      [CX - 3, 37, "#D64957"],
+      [CX + 5, 36, "#FBF6EC"],
+      [CX + 11, 38, "#D64957"],
+      [CX - 12, 41, "#FBF6EC"],
+      [CX + 8, 41, "#FFF2B8"],
+    ];
+    for (const [ox, oy, color] of ornaments) {
+      put(ox, oy, color, "ornament");
+    }
+
+    // 3. Ngôi sao vàng ánh kim trên đỉnh
+    const starOffsets = [
+      [0, -2, "#FFF7D6"],
+      [0, -1, "#FFF2B8"],
+      [-2, 0, "#EDD27A"],
+      [-1, 0, "#FFF7D6"],
+      [0, 0, "#FFFFFF"],
+      [1, 0, "#FFF7D6"],
+      [2, 0, "#EDD27A"],
+      [0, 1, "#FFF2B8"],
+      [-1, 1, "#D4AF37"],
+      [1, 1, "#D4AF37"],
+      [-1, 2, "#EDD27A"],
+      [1, 2, "#EDD27A"],
+    ];
+    for (const [dx, dy, color] of starOffsets) {
+      put(CX + dx, 4 + dy, color, "star");
+    }
+
+    // 4. Thân cây gỗ ấm
+    for (let y = 43; y <= 49; y++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        put(CX + dx, y, dx === 0 ? "#724633" : "#563223", "trunk");
+      }
+    }
+
+    // 5. Hộp quà nhỏ bên trái (Đỏ rượu vang + nơ vàng)
+    drawGiftBox(put, 8, 44, 8, 6, "#8E2430", "#EDD27A");
+
+    // 6. Hộp quà nhỏ bên phải (Trắng kem + nơ đỏ rượu vang)
+    drawGiftBox(put, 33, 44, 8, 6, "#FBF6EC", "#9B2C38");
+
+    // 7. Hộp quà mini phía trước (Xanh thông + nơ vàng)
+    drawGiftBox(put, 27, 46, 5, 4, "#2D6A4F", "#E8C96D");
+
+    // 8. Nền tuyết mỏng dưới gốc cây và hộp quà
+    for (let x = 6; x <= 42; x++) {
+      if (x % 2 === 0 || (x > 19 && x < 29)) {
+        put(x, 50, "rgba(251, 246, 236, 0.5)", "snow");
+      }
+      if (x % 3 === 0) {
+        put(x, 51, "rgba(251, 246, 236, 0.25)", "snow");
+      }
+    }
+
+    return Array.from(cells.values());
+  }
+
+  function drawGiftBox(put, startX, startY, w, h, boxColor, ribbonColor) {
+    const midX = startX + Math.floor(w / 2);
+    const midY = startY + Math.floor(h / 2);
+
+    for (let y = startY; y < startY + h; y++) {
+      for (let x = startX; x < startX + w; x++) {
+        const isRibbon = x === midX || y === midY;
+        put(x, y, isRibbon ? ribbonColor : boxColor, "gift");
+      }
+    }
+    // Nơ nhỏ trên nắp hộp
+    put(midX - 1, startY - 1, ribbonColor, "gift");
+    put(midX + 1, startY - 1, ribbonColor, "gift");
+  }
+
+  const blueprint = buildBlueprint();
+
+  function computeLayoutMetrics() {
+    const padX = Math.max(12, width * 0.08);
+    const padTop = Math.max(10, height * 0.05);
+    const padBottom = Math.max(12, height * 0.06);
+    const availW = Math.max(80, width - padX * 2);
+    const availH = Math.max(80, height - padTop - padBottom);
+
+    const cellSize = Math.min(availW / GRID_COLS, availH / GRID_ROWS);
+    const gridW = cellSize * GRID_COLS;
+    const gridH = cellSize * GRID_ROWS;
+    const originX = (width - gridW) / 2;
+    const originY = (height - gridH) / 2;
+    const dotSize = Math.max(2.2, cellSize * 0.76);
+
+    return { cellSize, originX, originY, dotSize };
+  }
+
+  function syncTargetsAndResize() {
+    const rect = canvas.getBoundingClientRect();
+    const nextW = Math.max(200, rect.width || canvas.clientWidth || 280);
+    const nextH = Math.max(180, rect.height || canvas.clientHeight || 240);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    width = nextW;
+    height = nextH;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const { cellSize, originX, originY, dotSize } = computeLayoutMetrics();
+
+    if (particles.length === 0) {
+      particles = blueprint.map((cell) => {
+        const tx = originX + cell.gx * cellSize + cellSize / 2;
+        const ty = originY + cell.gy * cellSize + cellSize / 2;
+        // Thứ tự xuất hiện từ dưới gốc lên tới ngôi sao trên đỉnh
+        const heightOrder = 1 - cell.gy / GRID_ROWS;
+        return {
+          ...cell,
+          tx,
+          ty,
+          size: dotSize,
+          sx: width * (0.1 + Math.random() * 0.8),
+          sy: height * (0.1 + Math.random() * 0.8),
+          arcX: (Math.random() - 0.5) * 34,
+          arcY: (Math.random() - 0.5) * 34,
+          delay: heightOrder * 680 + Math.random() * 240,
+          duration: 950 + Math.random() * 350,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.0028 + Math.random() * 0.0032,
+        };
+      });
+    } else {
+      for (const p of particles) {
+        p.tx = originX + p.gx * cellSize + cellSize / 2;
+        p.ty = originY + p.gy * cellSize + cellSize / 2;
+        p.size = dotSize;
+      }
+    }
+  }
+
+  function triggerAssembly() {
+    syncTargetsAndResize();
+    captionEl?.classList.remove("is-visible");
+
+    if (prefersReducedMotion) {
+      hasAssembledOnce = true;
+      assemblyStartTime = performance.now() - 3000;
+      captionEl?.classList.add("is-visible");
+      renderFrame(performance.now());
+      return;
+    }
+
+    // Tái tạo vị trí phân tán ngẫu nhiên của các chấm vuông trước khi tụ lại
+    for (const p of particles) {
+      p.sx = width * (0.06 + Math.random() * 0.88);
+      p.sy = height * (0.06 + Math.random() * 0.88);
+      p.arcX = (Math.random() - 0.5) * 42;
+      p.arcY = (Math.random() - 0.5) * 42;
+    }
+
+    assemblyStartTime = performance.now();
+    hasAssembledOnce = true;
+
+    if (!rafId) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function renderFrame(now) {
+    ctx.clearRect(0, 0, width, height);
+    if (!hasAssembledOnce) return;
+
+    const elapsed = now - assemblyStartTime;
+    let allSettled = true;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const localElapsed = elapsed - p.delay;
+
+      if (localElapsed <= 0) {
+        allSettled = false;
+        // Chấm vuông nhỏ chờ tụ lại với độ mờ nhẹ
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.sx - p.size * 0.4, p.sy - p.size * 0.4, p.size * 0.8, p.size * 0.8);
+        continue;
+      }
+
+      const rawT = Math.min(1, localElapsed / p.duration);
+      if (rawT < 1) allSettled = false;
+
+      const eased = 1 - Math.pow(1 - rawT, 3);
+      const swirl = Math.sin(rawT * Math.PI) * (1 - eased);
+      const x = p.sx + (p.tx - p.sx) * eased + p.arcX * swirl;
+      const y = p.sy + (p.ty - p.sy) * eased + p.arcY * swirl;
+
+      let alpha = 0.25 + 0.75 * eased;
+      let scale = 0.75 + 0.25 * eased;
+
+      // Hiệu ứng lấp lánh nhẹ cho ngôi sao, dây đèn và quả châu sau khi tụ xong
+      if (rawT >= 1 && (p.kind === "star" || p.kind === "ornament" || p.kind === "garland")) {
+        const speedMul = musicPlaying ? 1.85 : 1;
+        const pulse = 0.5 + 0.5 * Math.sin(now * p.twinkleSpeed * speedMul + p.twinklePhase);
+        alpha = 0.65 + pulse * 0.35;
+        scale = p.kind === "star" ? 0.95 + pulse * 0.26 : 0.92 + pulse * 0.18;
+      }
+
+      const drawSize = p.size * scale;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+    }
+
+    ctx.globalAlpha = 1;
+
+    if (allSettled && captionEl && !captionEl.classList.contains("is-visible")) {
+      captionEl.classList.add("is-visible");
+    }
+  }
+
+  function loop(now) {
+    renderFrame(now);
+    if (prefersReducedMotion) {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", () => {
+    if (hasAssembledOnce) {
+      syncTargetsAndResize();
+      if (prefersReducedMotion) renderFrame(performance.now());
+    }
+  });
+
+  return {
+    triggerAssembly,
+    setMusicPlaying(playing) {
+      musicPlaying = Boolean(playing);
+    },
+  };
 }
 
